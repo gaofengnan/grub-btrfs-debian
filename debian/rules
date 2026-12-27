@@ -1,0 +1,50 @@
+#!/usr/bin/make -f
+
+# grub-btrfs is shell scripts: nothing to build. Upstream's Makefile is not
+# used: its first target is "install", which insists on root and runs
+# grub-mkconfig itself; files are installed by hand below, in Debian's layout.
+UPSTREAM_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/-[^-]*$$//')
+PKG := debian/grub-btrfs
+
+%:
+	dh $@ --buildsystem=none
+
+# - /usr/lib/grub-btrfs/41_snapshots-btrfs: upstream's generator, unchanged.
+#   /etc/grub.d/41_snapshots-btrfs is debian/41_snapshots-btrfs, a wrapper
+#   that calls it only while the package is installed (conffiles stay after
+#   "apt remove"), so removal takes the submenu out of grub.cfg.
+# - /etc/default/grub-btrfs/config: upstream's, a conffile. Its
+#   GRUB_BTRFS_VERSION line is stale at some tags (4.14 says 4.13-...), and
+#   both scripts print it, so set it to the packaged version. The file is
+#   only ever sourced, so its "#!" line goes (as in Kali's package).
+# - grub-btrfsd: 755, not upstream's 744.
+# - The unit is upstream's, installed (disabled) by dh_installsystemd.
+override_dh_auto_install:
+	test -f 41_snapshots-btrfs
+	test -f grub-btrfsd
+	test -f config
+	test -f grub-btrfsd.service
+	install -D -m 755 41_snapshots-btrfs $(PKG)/usr/lib/grub-btrfs/41_snapshots-btrfs
+	install -D -m 755 debian/41_snapshots-btrfs $(PKG)/etc/grub.d/41_snapshots-btrfs
+	install -D -m 644 config $(PKG)/etc/default/grub-btrfs/config
+	grep -q '^GRUB_BTRFS_VERSION=' $(PKG)/etc/default/grub-btrfs/config
+	sed -i -e 's/^GRUB_BTRFS_VERSION=.*/GRUB_BTRFS_VERSION=$(UPSTREAM_VERSION)/' \
+		-e '1 s/^#!.*//' $(PKG)/etc/default/grub-btrfs/config
+	install -D -m 755 grub-btrfsd $(PKG)/usr/bin/grub-btrfsd
+	install -D -m 644 manpages/grub-btrfs.8.man $(PKG)/usr/share/man/man8/grub-btrfs.8
+	install -D -m 644 manpages/grub-btrfsd.8.man $(PKG)/usr/share/man/man8/grub-btrfsd.8
+	install -D -m 644 initramfs/readme.md $(PKG)/usr/share/doc/grub-btrfs/initramfs-overlayfs.md
+	cp grub-btrfsd.service debian/grub-btrfs.grub-btrfsd.service
+
+# Installed disabled and not started: the directory to watch depends on the
+# snapshot tool (/.snapshots for snapper, --timeshift-auto for Timeshift),
+# see README.Debian. A unit someone enabled is restarted on upgrade and
+# stopped on removal.
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --name=grub-btrfsd
+
+override_dh_installdocs:
+	dh_installdocs README.md
+
+override_dh_clean:
+	dh_clean debian/grub-btrfs.grub-btrfsd.service

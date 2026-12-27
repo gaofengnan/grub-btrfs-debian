@@ -1,0 +1,30 @@
+#!/bin/sh
+set -e
+
+#DEBHELPER#
+
+if [ "$1" = remove ]; then
+	# The generator is gone, so /etc/grub.d/41_snapshots-btrfs (a conffile,
+	# kept until purge) no longer prints the submenu. Delete the snapshot
+	# entries it wrote next to grub.cfg (where the config says, /boot/grub by
+	# default) and regenerate grub.cfg without the submenu. A failing
+	# update-grub must not block the removal: with grub-btrfs.cfg gone, the
+	# submenu left in an old grub.cfg shows nothing anyway.
+	dir=/boot/grub
+	if [ -f /etc/default/grub-btrfs/config ]; then
+		dir=$(bash -c '. /etc/default/grub-btrfs/config >/dev/null 2>&1; d=${GRUB_BTRFS_GRUB_DIRNAME:-/boot/grub}; printf "%s" "${GRUB_BTRFS_GBTRFS_DIRNAME:-$d}"' 2>/dev/null) || dir=/boot/grub
+	fi
+	if [ -n "$dir" ] && [ -d "$dir" ]; then
+		rm -f "$dir/grub-btrfs.cfg" "$dir/grub-btrfs.cfg.bkp" "$dir/grub-btrfs.new"
+	fi
+
+	if [ -e /boot/grub/grub.cfg ] &&
+	   { ! [ -x "$(command -v systemd-detect-virt 2>/dev/null)" ] ||
+	     ! systemd-detect-virt --quiet --container ; } ; then
+		if [ -x "$(command -v update-grub 2>/dev/null)" ] ; then
+			update-grub 3>&- || echo "grub-btrfs: update-grub failed; run it again once GRUB is fixed." >&2
+		fi
+	fi
+fi
+
+exit 0

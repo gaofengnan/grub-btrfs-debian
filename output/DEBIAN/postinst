@@ -1,0 +1,50 @@
+#!/bin/sh
+set -e
+
+# Regenerate grub.cfg so the snapshots submenu appears (or is refreshed by
+# the new generator on upgrade). Same guard as memtest86+, Debian's own
+# /etc/grub.d provider: only when GRUB is set up here, and not inside a
+# container.
+if [ "$1" = configure ]; then
+	if [ -e /boot/grub/grub.cfg ] &&
+	   { ! [ -x "$(command -v systemd-detect-virt 2>/dev/null)" ] ||
+	     ! systemd-detect-virt --quiet --container ; } ; then
+		if [ -x "$(command -v update-grub 2>/dev/null)" ] ; then
+			update-grub 3>&-
+		fi
+	fi
+fi
+
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ] ; then
+	if deb-systemd-helper debian-installed 'grub-btrfsd.service'; then
+		# The following line should be removed in trixie or trixie+1
+		deb-systemd-helper unmask 'grub-btrfsd.service' >/dev/null || true
+
+		if deb-systemd-helper --quiet was-enabled 'grub-btrfsd.service'; then
+			# Create new symlinks, if any.
+			deb-systemd-helper enable 'grub-btrfsd.service' >/dev/null || true
+		fi
+	fi
+
+	# Update the statefile to add new symlinks (if any), which need to be cleaned
+	# up on purge. Also remove old symlinks.
+	deb-systemd-helper update-state 'grub-btrfsd.service' >/dev/null || true
+fi
+# End automatically added section
+# Automatically added by dh_installsystemd/13.11.4
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ] ; then
+	if [ -d /run/systemd/system ]; then
+		systemctl --system daemon-reload >/dev/null || true
+		if [ -n "$2" ]; then
+			_dh_action=restart
+		else
+			_dh_action=start
+		fi
+		deb-systemd-invoke $_dh_action 'grub-btrfsd.service' >/dev/null || true
+	fi
+fi
+# End automatically added section
+
+
+exit 0

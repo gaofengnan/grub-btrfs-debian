@@ -1,0 +1,20 @@
+# .deb Packages
+*.deb
+
+# Source packages
+*.dsc
+*.orig.tar.gz
+*.debian.tar.xz
+
+# Downloaded / extracted upstream source
+grub-btrfs-[0-9]*/
+grub-btrfs-[0-9]*.tar.gz
+
+# Extracted .deb contents (tar -xf of the docker cp stream)
+/usr/
+/etc/
+/DEBIAN/
+/t/
+
+.idea/*
+.DS_Store

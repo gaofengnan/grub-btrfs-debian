@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+# Regenerate grub.cfg so the snapshots submenu appears (or is refreshed by
+# the new generator on upgrade). Same guard as memtest86+, Debian's own
+# /etc/grub.d provider: only when GRUB is set up here, and not inside a
+# container.
+if [ "$1" = configure ]; then
+	if [ -e /boot/grub/grub.cfg ] &&
+	   { ! [ -x "$(command -v systemd-detect-virt 2>/dev/null)" ] ||
+	     ! systemd-detect-virt --quiet --container ; } ; then
+		if [ -x "$(command -v update-grub 2>/dev/null)" ] ; then
+			update-grub 3>&-
+		fi
+	fi
+fi
+
+#DEBHELPER#
+
+exit 0

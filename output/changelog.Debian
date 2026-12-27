@@ -1,0 +1,14 @@
+grub-btrfs (FULL_VERSION) stable; urgency=low
+
+  ## v4.14 (2025-09-17)
+
+  - grub-btrfsd: updated submenu creation.
+  - Snapshot descriptions from yabsnap.
+  - Booting snapshots on RAID and on LUKS-encrypted disks.
+  - Support for SUSE's GRUB patches.
+  - Default early initrd list taken from GRUB_EARLY_INITRD_LINUX_STOCK.
+  - Podman container images are ignored, like Docker's.
+  - A bashism fixed; typo fixes.
+
+  The complete upstream changelog lives at
+  https://github.com/Antynea/grub-btrfs/releases

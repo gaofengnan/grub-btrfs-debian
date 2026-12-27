@@ -1,0 +1,13 @@
+#!/bin/sh
+# grub-btrfs: adds the btrfs snapshots submenu to grub.cfg (update-grub runs
+# every executable in /etc/grub.d).
+#
+# The generator itself is /usr/lib/grub-btrfs/41_snapshots-btrfs. This file is
+# a conffile, and dpkg keeps conffiles after "apt remove" until purge, so it
+# only hands over to the generator while the package is installed: once
+# grub-btrfs is removed it prints nothing and the submenu disappears at the
+# next update-grub. Settings live in /etc/default/grub-btrfs/config.
+set -e
+
+[ -x /usr/lib/grub-btrfs/41_snapshots-btrfs ] || exit 0
+exec /usr/lib/grub-btrfs/41_snapshots-btrfs "$@"

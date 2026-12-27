@@ -1,0 +1,68 @@
+grub-btrfs for Debian and Ubuntu
+================================
+
+The snapshots submenu
+---------------------
+
+/etc/grub.d/41_snapshots-btrfs adds a submenu listing the btrfs snapshots of
+the root filesystem every time update-grub runs. It writes the entries to
+/boot/grub/grub-btrfs.cfg and grub.cfg only loads that file. The package runs
+update-grub on install, upgrade and removal; after taking or deleting
+snapshots, refresh the menu with:
+
+    sudo update-grub
+
+or, once update-grub has run with grub-btrfs installed, just:
+
+    sudo /etc/grub.d/41_snapshots-btrfs
+
+Settings (submenu name, how many snapshots, paths to ignore, LUKS support,
+custom GRUB/boot directories) are in /etc/default/grub-btrfs/config; see
+grub-btrfs(8). Set GRUB_BTRFS_DISABLE="true" there to turn it off without
+removing the package.
+
+When the root filesystem isn't btrfs, or no snapshot is found, the script
+prints a message and adds nothing; update-grub carries on as usual.
+
+/etc/grub.d/41_snapshots-btrfs is a small wrapper around
+/usr/lib/grub-btrfs/41_snapshots-btrfs, so after "apt remove" (which keeps
+files in /etc until purge) it does nothing and the submenu goes away.
+
+Updating the menu automatically: grub-btrfsd
+--------------------------------------------
+
+grub-btrfsd watches snapshot directories with inotifywait (package
+inotify-tools) and refreshes the submenu when a snapshot is created or
+deleted. Its unit, grub-btrfsd.service, is installed disabled, because the
+directory to watch depends on the snapshot tool.
+
+snapper (snapshots in /.snapshots, the unit's default):
+
+    sudo systemctl enable --now grub-btrfsd
+
+Timeshift (22.06 or newer; it mounts its snapshots under /run/timeshift):
+
+    sudo mkdir -p /etc/systemd/system/grub-btrfsd.service.d
+    printf '[Service]\nExecStart=\nExecStart=/usr/bin/grub-btrfsd --syslog --timeshift-auto\n' \
+      | sudo tee /etc/systemd/system/grub-btrfsd.service.d/timeshift.conf
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now grub-btrfsd
+
+(or "sudo systemctl edit grub-btrfsd" and type the same [Service] lines).
+
+Other tools or several directories: put the directories (space separated)
+at the end of the ExecStart line instead, see grub-btrfsd(8). A drop-in in
+/etc/systemd/system/grub-btrfsd.service.d/ survives upgrades. Logs:
+journalctl -u grub-btrfsd.
+
+If the daemon is enabled, it is restarted on upgrade and stopped on removal.
+
+Booting read-only snapshots
+---------------------------
+
+snapper and Timeshift snapshots are read-only, and a system booted from one
+may fail to start services that need to write. Upstream's notes on booting
+them through an overlayfs are in
+/usr/share/doc/grub-btrfs/initramfs-overlayfs.md; they cover mkinitcpio
+(Arch) and dracut only, upstream has no hook for initramfs-tools, the
+Debian and Ubuntu default.
