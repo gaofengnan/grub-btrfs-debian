@@ -2,6 +2,8 @@
 
 # grub-btrfs
 
+> Fork of [dariogriffo/grub-btrfs-debian](https://github.com/dariogriffo/grub-btrfs-debian) (MIT); the original packaging is by Dario Griffo. Served at [deb.gaofn.xyz](https://deb.gaofn.xyz) for Debian 12 (bookworm) and 13 (trixie).
+
 **Adds btrfs snapshots to the GRUB menu, so you can boot straight into one.**
 
 ![GitHub Release](https://img.shields.io/github/v/release/Antynea/grub-btrfs?display_name=tag&color=%23a6a)

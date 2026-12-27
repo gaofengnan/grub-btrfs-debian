@@ -54,9 +54,9 @@ build_package() {
         return 1
     fi
 
-    # One package for every suite. The fixed ~griffo keeps it below a
+    # One package for every suite. The fixed ~gaofn keeps it below a
     # distro's own build of the same version.
-    FULL_VERSION="$grub_btrfs_VERSION-${BUILD_VERSION}~griffo_${ARCH}"
+    FULL_VERSION="$grub_btrfs_VERSION-${BUILD_VERSION}~gaofn_${ARCH}"
     echo "  Building $FULL_VERSION"
 
     if ! docker build . -t "grub-btrfs-$ARCH" \
@@ -97,4 +97,4 @@ fi
 echo ""
 echo "🎉 Package built successfully!"
 echo "Generated packages:"
-ls -la grub-btrfs_*~griffo_all.deb
+ls -la grub-btrfs_*~gaofn_all.deb

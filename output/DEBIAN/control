@@ -1,9 +1,9 @@
 Package: grub-btrfs
-Version: grub_btrfs_VERSION-BUILD_VERSION~griffo
+Version: grub_btrfs_VERSION-BUILD_VERSION~gaofn
 Section: admin
 Priority: optional
 Architecture: SUPPORTED_ARCHITECTURES
-Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Maintainer: Fengnan Gao <gao.fengnan@gmail.com>
 Depends: btrfs-progs, grub2-common
 Recommends: inotify-tools, procps
 Suggests: snapper | timeshift
